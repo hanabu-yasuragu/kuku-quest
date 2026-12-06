@@ -10,4 +10,4 @@
 - おつかい、ボス戦、宝箱、スタンプ帳、九九練習と苦手復習があります。
 - 以前の装備・スタンプ・進行は同じブラウザで引き継ぎます。
 
-`index.html`、`game.css`、`game.js`、`world.js` と `art/` をそのまま静的ホスティングで配信できます。ビルド不要です。
+`index.html`、`game.css`、`game.js`、`world.js`、`world-art.js` と `art/` をそのまま静的ホスティングで配信できます。ビルド不要です。背景と地形は `world-art.js` のSVGで描画し、ルルの元画像は `art/hero.webp` のまま使用しています。

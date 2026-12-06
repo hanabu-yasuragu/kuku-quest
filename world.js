@@ -30,7 +30,7 @@
    ]}
  ];
  const keys=[0,6,16,29,45,65,90,120,155], dirs={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
- const glyph={t:'🌳',h:'🏠',r:'',w:'≈'}, terrain={t:'tree',h:'roof',r:'rock',w:'water',p:'road','.':'ground'};
+ const terrain={t:'tree',h:'roof',r:'rock',w:'water',p:'road','.':'ground'};
  const storyLines=[
   ['「森から 春の色が きえちゃった！ 薄いピンクの花を さがしてね。」','森の番人は 3のだんの ほこらに いるよ。'],
   ['「月の光が なくて、水晶が ねむったままなんだ。」','6のだんの 番人が 月のかけらを もっているよ。'],
@@ -65,12 +65,15 @@
   ride++;serial++;pressed=false;view='world';const L=land(),s=status(),lv=levels();
   let tiles=L.map.map((row,y)=>[...row].map((c,x)=>{
    const obj=at(x,y);const [,,symbol,label,id]=obj??[];const [,kind]=id?.split(':')??[];const blocked=id?.startsWith('gate:')&&!unlocked(+kind);
-   const type=terrain[c];const decoration=glyph[c]||((x+y*5)%13===0&&c==='.'?'·':'');
-   return '<button type="button" class="world-tile '+type+(obj?' world-object '+id.split(':')[0]:'')+(blocked?' locked-gate':'')+'" data-world="tile:'+x+':'+y+'" tabindex="'+(obj?0:-1)+'" aria-label="'+(label??(walk(x,y)?'道':'通れない場所'))+'"><span aria-hidden="true">'+(obj?(blocked?'🔒':symbol):decoration)+'</span>'+(id?.startsWith('shrine:')?'<small aria-hidden="true">'+kind+'のだん'+(data.done.includes(+kind)?' ★':'')+'</small>':'')+'</button>'
+   const type=terrain[c];const badge=blocked?'封印':id?.startsWith('shrine:')?kind+'のだん':id?.startsWith('gate:')?(+kind>status().zone?'先へ':'もどる'):id==='elder'?'村長':id==='popo'?'ポポ':'';
+   return '<button type="button" class="world-tile '+type+(obj?' world-object '+id.split(':')[0]:'')+(blocked?' locked-gate':'')+'" data-world="tile:'+x+':'+y+'" tabindex="'+(obj?0:-1)+'" aria-label="'+(label??(walk(x,y)?'道':'通れない場所'))+'">'+(badge?'<small class="map-plaque" aria-hidden="true">'+badge+'</small>':'')+'</button>'
   }).join('')).join('');
-  const character='<div class="world-avatar" style="'+pointStyle(...s.pos)+'" aria-hidden="true"><span class="avatar-ring"><img src="art/hero.webp" alt=""></span></div>';
-  render('<div class="rpg-top"><div><div class="eyebrow">'+L.chapter+'</div><h1>'+L.name+'</h1></div><button class="level-chip" data-world="stats" type="button" aria-label="ルルのレベル '+lv.level+'、まほうを見る"><strong>Lv. '+lv.level+'</strong><span class="xp-track"><i style="width:'+lv.bar+'%"></i></span></button></div>'+
-   '<div class="quest-strip" id="quest-strip">'+(questNotice||quests())+'</div><div class="world-map map-'+s.zone+'" aria-label="'+L.name+'のマップ">'+tiles+character+'</div>'+
+  const art=LuluArt.scene(L,s.zone,L.things.filter(([, , , ,id])=>visible(id)).map(o=>{
+   const [id,n]=o[4].split(':');return [...o,id==='gate'&&!unlocked(+n),id==='shrine'&&data.done.includes(+n)]
+  }));
+  const character='<div class="world-avatar" style="'+pointStyle(...s.pos)+'" aria-hidden="true"><span class="avatar-shadow"></span><span class="avatar-ring"><img src="art/hero.webp" alt=""></span><small>ルル</small></div>';
+  render('<div class="rpg-top"><div class="location-title"><div class="eyebrow">'+L.chapter+'</div><h1>'+L.name+'</h1></div><button class="level-chip" data-world="stats" type="button" aria-label="ルルのレベル '+lv.level+'、まほうを見る"><strong>Lv. '+lv.level+'</strong><span class="xp-track"><i style="width:'+lv.bar+'%"></i></span></button></div>'+
+   '<div class="quest-strip" id="quest-strip">'+(questNotice||quests())+'</div><div class="world-map map-'+s.zone+'" aria-label="'+L.name+'のマップ">'+art+tiles+character+'</div>'+
    '<div class="field-console"><div class="dpad" aria-label="ルルを うごかす">'+[['up','▲','上'],['left','◀','左'],['down','▼','下'],['right','▶','右']].map(([d,icon,name])=>'<button type="button" class="dpad-'+d+'" data-world="move:'+d+'" aria-label="'+name+'に うごく">'+icon+'</button>').join('')+'</div><div class="field-action"><button type="button" class="primary" data-world="action">しらべる</button><p>地図を タップでも<br>いきたい所へ</p></div></div>'+
    '<div class="rpg-menu">'+(data.run&&!data.run.finish?btn('▶ バトルの つづき','resume','primary full'):'')+'<div class="controls">'+btn('📒 スタンプ帳','album')+btn('👗 そうび','ward')+btn('📖 九九れんしゅう','training')+'</div>'+
    (s.zone?'<button type="button" class="secondary full" data-world="travel:0">🏡 村に もどる</button>':'')+'</div>'+
